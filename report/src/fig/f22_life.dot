@@ -1,0 +1,26 @@
+digraph G {
+  fontname="DejaVu Sans"; rankdir=LR; dpi=200; nodesep=0.3; ranksep=0.4; compound=true;
+  node [shape=box, style="rounded,filled", fillcolor="#f2f2f2", color="#555555", fontname="DejaVu Sans", fontsize=11];
+  edge [color="#444444", arrowsize=0.7, fontname="DejaVu Sans", fontsize=9];
+
+  subgraph cluster_user { label="User space"; fontname="DejaVu Sans"; fontsize=11; style="rounded,dashed"; color="#888888";
+    src  [label="Mã C\nxdp_fw.c"];
+    obj  [label="Bytecode eBPF\n(.o, ELF)"];
+    ldr  [label="Chương trình nạp\n(xdpfw, cilium/ebpf)"];
+    src -> obj [label="clang\n-target bpf"];
+    obj -> ldr [label="nhúng\n(bpf2go)"];
+  }
+  subgraph cluster_kernel { label="Kernel"; fontname="DejaVu Sans"; fontsize=11; style="rounded,dashed"; color="#888888";
+    ver  [label="Verifier\n(kiểm tra an toàn)", fillcolor="#fde2cf", color="#c55a11"];
+    jit  [label="JIT\n→ mã máy"];
+    hook [label="Hook XDP\ncủa interface"];
+    maps [label="BPF map\n(LPM trie, hash,\nper-CPU array)", shape=cylinder, fillcolor="#dbe8f6", color="#2a5d9f"];
+    fs   [label="bpffs\n/sys/fs/bpf", shape=folder];
+    ver -> jit -> hook [label=""];
+    hook -> maps [dir=both, style=dashed, label="tra cứu,\nđếm"];
+    maps -> fs [style=dotted, arrowhead=none, label="pin"];
+  }
+  ldr -> ver [label="bpf(PROG_LOAD)"];
+  ldr -> hook [label="bpf(LINK_CREATE)", style=dashed];
+  ldr -> maps [label="bpf(MAP_*)", dir=both, style=dashed];
+}
