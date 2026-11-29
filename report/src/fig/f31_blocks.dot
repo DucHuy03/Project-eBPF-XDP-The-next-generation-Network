@@ -1,0 +1,37 @@
+digraph G {
+  fontname="DejaVu Sans"; rankdir=LR; dpi=200; nodesep=0.3; ranksep=0.45; newrank=true;
+  node [shape=box, style="rounded,filled", fillcolor="#f2f2f2", color="#555555", fontname="DejaVu Sans", fontsize=11];
+  edge [color="#444444", arrowsize=0.7, fontname="DejaVu Sans", fontsize=9];
+
+  op   [label="Người vận hành", shape=plaintext, fillcolor=white];
+  pkt  [label="Gói tin\n(client, attacker)", shape=plaintext, fillcolor=white];
+
+  subgraph cluster_fw { label="fw-node"; fontname="DejaVu Sans"; style="rounded"; color="#888888";
+    subgraph cluster_us { label="User space — control plane"; style="rounded,dashed"; fontsize=10;
+      cli  [label="CLI xdpfw\n(cmd/xdpfw)"];
+      par  [label="Kiểm tra đầu vào\n(internal/parse)"];
+      cp   [label="Nạp/gỡ, rule, bộ đếm\n(internal/fw)", fillcolor="#dbe8f6", color="#2a5d9f"];
+      exp  [label="Exporter /metrics\n(internal/exporter)"];
+    }
+    subgraph cluster_k { label="Kernel — data plane"; style="rounded,dashed"; fontsize=10;
+      xdp  [label="Chương trình XDP\n(bpf/xdp_fw.c)", fillcolor="#fde2cf", color="#c55a11"];
+      maps [label="BPF map\nblocked_src, blocked_port\nstats, rule_hits", shape=cylinder, fillcolor="#fff2cc", color="#b08900"];
+      nf   [label="Netfilter +\nđịnh tuyến"];
+    }
+  }
+  srv  [label="server\n(nginx, iperf3)"];
+  subgraph cluster_mon { label="Giám sát (net_mgmt)"; style="rounded,dashed"; color="#888888"; fontsize=10;
+    prom [label="Prometheus"]; graf [label="Grafana"];
+  }
+
+  op -> cli;
+  cli -> par; cli -> cp;
+  cp -> maps [label="syscall bpf()\nqua file pin", dir=both];
+  pkt -> xdp;
+  xdp -> maps [label="tra rule,\ncộng bộ đếm", style=dashed, dir=both];
+  xdp -> nf [label="XDP_PASS"];
+  nf -> srv;
+  exp -> cp;
+  prom -> exp [label="GET /metrics\nmỗi 1 s"];
+  graf -> prom [label="PromQL"];
+}

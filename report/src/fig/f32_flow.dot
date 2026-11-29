@@ -1,0 +1,28 @@
+digraph G {
+  fontname="DejaVu Sans"; rankdir=TB; dpi=200; nodesep=0.35; ranksep=0.28;
+  node [fontname="DejaVu Sans", fontsize=10, color="#555555"];
+  edge [color="#444444", arrowsize=0.6, fontname="DejaVu Sans", fontsize=9];
+
+  start [label="Gói tới (xdp_md)", shape=box, style="rounded,filled", fillcolor="#f2f2f2"];
+  q1 [label="Đủ header\nEthernet?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  q2 [label="EtherType\n= IPv4?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  q3 [label="Header IPv4\nhợp lệ?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  q4 [label="saddr khớp\nblocked_src (LPM)?", shape=diamond, style=filled, fillcolor="#fde2cf"];
+  q5 [label="TCP/UDP và\nfragment đầu?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  q6 [label="Header L4\nđủ dài?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  q7 [label="(proto, dport) khớp\nblocked_port (hash)?", shape=diamond, style=filled, fillcolor="#fde2cf"];
+
+  perr [label="parse_err++\nXDP_PASS", shape=box, style="rounded,filled", fillcolor="#eeeeee"];
+  pass1 [label="pass++\nXDP_PASS", shape=box, style="rounded,filled", fillcolor="#e2f0d9"];
+  dip  [label="rule_hits[id]++\ndrop_ip++\nXDP_DROP", shape=box, style="rounded,filled", fillcolor="#f8cbad"];
+  dport [label="rule_hits[id]++\ndrop_port++\nXDP_DROP", shape=box, style="rounded,filled", fillcolor="#f8cbad"];
+
+  start -> q1;
+  q1 -> q2 [label="có"];  q1 -> perr [label="không"];
+  q2 -> q3 [label="có"];  q2 -> pass1 [label="không"];
+  q3 -> q4 [label="có"];  q3 -> perr [label="không"];
+  q4 -> dip [label="có"]; q4 -> q5 [label="không"];
+  q5 -> q6 [label="có"];  q5 -> pass1 [label="không"];
+  q6 -> q7 [label="có"];  q6 -> perr [label="không"];
+  q7 -> dport [label="có"]; q7 -> pass1 [label="không"];
+}

@@ -1,0 +1,23 @@
+digraph G {
+  fontname="DejaVu Sans"; rankdir=LR; dpi=200; nodesep=0.25; ranksep=0.35;
+  node [shape=box, style="rounded,filled", fillcolor="#f2f2f2", color="#555555", fontname="DejaVu Sans", fontsize=11];
+  edge [color="#444444", arrowsize=0.7];
+
+  nic   [label="NIC\n(DMA ring)"];
+  drv   [label="Driver\n(NAPI poll)"];
+  xdp   [label="Hook XDP\n① xdp-native / generic", fillcolor="#fde2cf", color="#c55a11", penwidth=1.6];
+  skb   [label="Cấp phát\nsk_buff"];
+  gro   [label="GRO"];
+  raw   [label="PREROUTING\nbảng raw\n② ipt-*-raw, nft-set", fillcolor="#dbe8f6", color="#2a5d9f", penwidth=1.6];
+  ct    [label="conntrack\nmangle, nat"];
+  rt    [label="Quyết định\nđịnh tuyến"];
+  fwd   [label="FORWARD\nbảng filter\n③ ipt-*-filter", fillcolor="#dbe8f6", color="#2a5d9f", penwidth=1.6];
+  post  [label="POSTROUTING\n→ interface ra"];
+  inp   [label="INPUT\n→ tiến trình\ncục bộ"];
+  drop  [label="XDP_DROP\n(chưa có skb)", shape=box, style="rounded,dashed", color="#c55a11", fontcolor="#c55a11"];
+
+  nic -> drv -> xdp -> skb -> gro -> raw -> ct -> rt -> fwd -> post;
+  rt -> inp [style=dashed];
+  xdp -> drop [color="#c55a11", style=dashed];
+  {rank=same; xdp; drop}
+}

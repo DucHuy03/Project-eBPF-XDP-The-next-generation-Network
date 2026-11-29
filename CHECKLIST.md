@@ -27,10 +27,13 @@
 - [x] [🤝] `/speckit-specify` — spec tính năng XDP firewall
 - [x] [🤖] `/speckit-plan` → `/speckit-tasks`
 
-### Báo cáo (tự viết — không dùng AI để sinh văn bản)
+### Báo cáo (30/11: thầy cho phép AI soạn nháp, sinh viên chốt cuối)
+- [x] [🤖] Bản nháp báo cáo đầy đủ ch.1–6 + TLTK: `report/Bao_cao_XDP_firewall.docx` (21 trang kể cả bìa)
+- [ ] [👤] Đọc, sửa và chốt toàn bộ bản nháp; điền tên/MSHV/GVHD, link video
+- [ ] [👤] Chèn ảnh Grafana (Hình 3.3) và ảnh demo (Hình 4.4); điền SC-009 sau khi tập demo
 - [ ] [👤] Chốt dàn ý báo cáo (xem cuối file)
-- [ ] [👤] Viết chương 1: Giới thiệu, bối cảnh SDN/programmable data plane
-- [ ] [👤] Viết chương 2: Kiến trúc eBPF (verifier, JIT, map, hook) và XDP (vị trí hook, các action)
+- [x] [🤖] Nháp chương 1: Giới thiệu, bối cảnh SDN/programmable data plane
+- [x] [🤖] Nháp chương 2: Kiến trúc eBPF (verifier, JIT, map, hook) và XDP (vị trí hook, các action)
 
 ---
 
@@ -81,8 +84,8 @@
 - [x] Ghi lại cấu hình máy, kernel, phiên bản công cụ (để báo cáo tái lập được)
 
 ### Báo cáo
-- [ ] [👤] Viết chương 3: Thiết kế & triển khai (kiến trúc hệ thống, map, luồng xử lý gói)
-- [ ] [👤] Viết phần mô tả môi trường lab & phương pháp đo
+- [x] [🤖] Nháp chương 3: Thiết kế & triển khai (kiến trúc hệ thống, map, luồng xử lý gói)
+- [x] [🤖] Nháp phần mô tả môi trường lab & phương pháp đo
 
 ---
 
@@ -98,9 +101,9 @@
 - [ ] [👤] Quay video demo (≤ 10 phút), kiểm tra tiếng & độ phân giải
 
 ### Báo cáo & slide
-- [ ] [👤] Viết chương 4: Kết quả đo & phân tích biểu đồ
-- [ ] [👤] Viết chương 5: Hạn chế + hướng phát triển
-- [ ] [👤] Kết luận, tài liệu tham khảo
+- [x] [🤖] Nháp chương 4: Kết quả đo & phân tích biểu đồ
+- [x] [🤖] Nháp chương 5: Hạn chế + hướng phát triển
+- [x] [🤖] Nháp kết luận, tài liệu tham khảo
 - [ ] [👤] Slide trình bày 15 phút (~12–15 slide)
 - [ ] [🤝] Tập thuyết trình + luyện trả lời câu hỏi phản biện (Claude đóng vai giảng viên hỏi)
 

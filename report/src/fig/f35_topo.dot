@@ -1,0 +1,21 @@
+graph G {
+  fontname="DejaVu Sans"; rankdir=LR; dpi=200; nodesep=0.35; ranksep=0.6;
+  node [shape=box, style="rounded,filled", fillcolor="#f2f2f2", color="#555555", fontname="DejaVu Sans", fontsize=11];
+  edge [color="#444444", fontname="DejaVu Sans", fontsize=9];
+
+  client   [label="client\n10.10.1.10\nCPU 0–3"];
+  attacker [label="attacker\n10.10.1.66\n(trafgen, hping3)\nCPU 0–3", fillcolor="#f8cbad"];
+  ext [label="net_ext\n10.10.1.0/24\n(internal)", shape=ellipse, fillcolor="#ffffff"];
+  fw  [label="fw-node — router + XDP\n.254 (ext)  |  .254 (int)  |  10.10.9.254 (mgmt)\nCPU 4–7, exporter :9100", fillcolor="#fde2cf", color="#c55a11", penwidth=1.5];
+  int [label="net_int\n10.10.2.0/24\n(internal)", shape=ellipse, fillcolor="#ffffff"];
+  server [label="server\n10.10.2.20\nnginx :80, iperf3 :5201"];
+  mgmt [label="net_mgmt\n10.10.9.0/24", shape=ellipse, fillcolor="#ffffff"];
+  prom [label="Prometheus\n10.10.9.10\n127.0.0.1:9090"];
+  graf [label="Grafana\n10.10.9.11\n127.0.0.1:3000"];
+
+  client -- ext; attacker -- ext;
+  ext -- fw [label="XDP gắn\nở đây", fontcolor="#c55a11"];
+  fw -- int -- server;
+  fw -- mgmt;
+  mgmt -- prom; mgmt -- graf;
+}

@@ -22,3 +22,4 @@ results/tmp/
 
 # Python
 __pycache__/
+node_modules/
