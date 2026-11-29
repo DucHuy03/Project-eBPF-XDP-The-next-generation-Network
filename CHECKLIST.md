@@ -104,7 +104,8 @@
 - [x] [🤖] Nháp chương 4: Kết quả đo & phân tích biểu đồ
 - [x] [🤖] Nháp chương 5: Hạn chế + hướng phát triển
 - [x] [🤖] Nháp kết luận, tài liệu tham khảo
-- [ ] [👤] Slide trình bày 15 phút (~12–15 slide)
+- [x] [🤖] Slide trình bày 15 phút: 18 slide kèm ghi chú lời nói, https://claude.ai/artifact/Y18p8ho4YdBdsdbxKXpQQg (xuất PPTX/PDF: Share › Export)
+- [ ] [👤] Duyệt slide, điền tên/MSHV/GVHD, link video, thời gian demo (SC-009); tập nói 15 phút
 - [ ] [🤝] Tập thuyết trình + luyện trả lời câu hỏi phản biện (Claude đóng vai giảng viên hỏi)
 
 ---
