@@ -49,7 +49,7 @@ Kỳ vọng: `<h1>XDP lab server</h1>`; ping 0% loss, RTT khoảng 0,1 ms.
 
 ```bash
 lab/demo.sh flood            # attacker bắn UDP 64 B, 200 000 gói/s tới server udp/9999
-lab/demo.sh watch 5
+lab/demo.sh watch 8
 ```
 
 Kỳ vọng: cột "tới fw" khoảng 200k pps, "drop" = 0 (không có bộ lọc, fw-node chuyển hết gói tới server),
@@ -66,12 +66,12 @@ fw load --iface $IF --mode native
 fw status                    # mode: native, prog_id
 fw block-ip 10.10.1.66/32
 lab/demo.sh flood            # khởi động lại flood để trafgen giữ đúng 200k pps (xem ghi chú)
-lab/demo.sh watch 5
+lab/demo.sh watch 8
 docker exec xdplab-client-1 curl -s http://10.10.2.20/
 ```
 
 Kỳ vọng:
-- `watch`: "drop" ≈ "tới fw" ≈ 200k pps, CPU giảm còn khoảng **30–40**/800.
+- `watch`: "drop" ≈ "tới fw" ≈ 200k pps, CPU giảm còn khoảng **35–50**/800.
 - Grafana (refresh 1 s): ô trạng thái **LOADED · native**, đường **drop_ip** vọt lên khoảng 200k pps,
   bảng top rule hiện `10.10.1.66/32`.
 - client vẫn tải được trang web.
@@ -96,16 +96,16 @@ Kỳ vọng: rule thêm/xóa có hiệu lực ngay, không phải nạp lại ch
 
 ```bash
 lab/demo.sh use ipt-legacy-filter        # gỡ XDP, cài 1 rule DROP trong iptables filter FORWARD
-lab/demo.sh watch 5                      # CPU khoảng 45–50/800, cao hơn XDP
+lab/demo.sh watch 8                      # CPU khoảng 45–60/800, cao hơn XDP một chút
 
 lab/demo.sh use ipt-legacy-filter 10000  # 10 000 rule, rule khớp attacker đặt cuối
-lab/demo.sh watch 5                      # chỉ còn khoảng 16k pps, CPU bão hòa ~100/800
+lab/demo.sh watch 8                      # chỉ còn khoảng 10k pps, CPU bão hòa ~100/800
 
 lab/demo.sh use xdp-native 10000         # cùng 10 000 rule trên XDP (LPM trie)
-lab/demo.sh watch 5                      # trở lại ~200k pps, CPU khoảng 40–45/800
+lab/demo.sh watch 8                      # trở lại ~200k pps, CPU khoảng 45–60/800
 ```
 
-`use` tự khởi động lại flood. Kỳ vọng: iptables duyệt rule tuần tự nên sụp ở 10 000 rule; XDP tra
+`use` tự khởi động lại flood. Kỳ vọng: iptables duyệt rule tuần tự nên sụp ở 10 000 rule (demo đặt flood 200k pps nên đo được khoảng 10k pps; con số 16–19k trong báo cáo là pps tối đa khi flood không giới hạn tốc độ); XDP tra
 LPM trie nên gần như không đổi. Nói thêm: với 1 rule, iptables bảng **raw** tốn CPU ngang XDP trên
 veth (Đo 1), lý do ở bước 6.
 
