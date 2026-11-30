@@ -209,12 +209,29 @@ def nxt():
 
 # ---------- 1. Bìa ----------
 s = new_slide("red"); nxt()
-tb(s, 0.5, 1.75, 12.33, 0.45, "BÁO CÁO PROJECT GIỮA KỲ · MÔN MẠNG THẾ HỆ MỚI · ĐỀ TÀI SỐ 2", size=18, color=GOLD, bold=True, align=PP_ALIGN.CENTER)
-tb(s, 0.5, 2.25, 12.33, 0.95, "XDP FIREWALL CHỐNG DDoS", size=48, color=GOLD, bold=True, font=HEAD, align=PP_ALIGN.CENTER)
-tb(s, 1.0, 3.25, 11.33, 1.1, ["Đếm gói và so sánh hiệu năng với iptables/nftables", "trên data plane lập trình được eBPF/XDP"],
-   size=28, color=WHITE, bold=True, font=HEAD, align=PP_ALIGN.CENTER, space_after=2)
-tb(s, 1.0, 4.65, 11.33, 0.4, "[Họ tên — MSHV] · GVHD: [Họ tên] · Hà Nội, 11/2026", size=20, color=WHITE, italic=True, align=PP_ALIGN.CENTER)
-notes(s, "Chào thầy và các bạn. Em trình bày đề tài số 2: data plane lập trình được với eBPF/XDP. Em xây dựng một firewall XDP chống flood DDoS, có đếm gói và dashboard, rồi đo so sánh với iptables và nftables. Bài gồm bốn phần: bối cảnh và lý thuyết, thiết kế hệ thống, kết quả thực nghiệm, cuối cùng là demo, hạn chế và kết luận. Thời lượng khoảng 15 phút.")
+def spaced(box, spc):  # giãn chữ (đơn vị 1/100 pt) cho dòng chữ in hoa nhỏ
+    for p in box.text_frame.paragraphs:
+        for r in p.runs:
+            r.font._element.set("spc", str(spc))
+    return box
+CX = W / 914400 / 2  # tâm ngang của slide (inch)
+spaced(tb(s, 1.0, 1.9, 11.33, 0.4, "MÔN MẠNG THẾ HỆ MỚI  ·  BÁO CÁO PROJECT GIỮA KỲ  ·  ĐỀ TÀI SỐ 2",
+          size=15, color=GOLD, bold=True, align=PP_ALIGN.CENTER), 120)
+tb(s, 0.5, 2.3, 12.33, 0.95, "XDP FIREWALL CHỐNG DDoS", size=52, color=GOLD, bold=True, font=HEAD,
+   align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+rect(s, CX - 1.0, 3.35, 2.0, 0.04, fill=GOLD, line=None, radius=False, name="Gạch chân tiêu đề")
+tb(s, 1.5, 3.52, 10.33, 0.85, ["Đếm gói và so sánh hiệu năng với iptables/nftables",
+                               "trên data plane lập trình được eBPF/XDP"],
+   size=21, color=WHITE, align=PP_ALIGN.CENTER, space_after=0, line=1.15)
+# Khối thông tin: hai cột đối xứng qua đường kẻ dọc ở giữa
+rect(s, CX - 0.015, 4.72, 0.03, 1.0, fill=GOLD, line=None, radius=False, name="Đường kẻ giữa")
+spaced(tb(s, CX - 4.3, 4.65, 4.0, 0.3, "HỌC VIÊN THỰC HIỆN", size=12, color=GOLD, bold=True, align=PP_ALIGN.RIGHT), 100)
+tb(s, CX - 4.3, 4.98, 4.0, 0.8, ["Nguyễn Đức Huy  ·  20261238M", "Vũ Quang Huy  ·  20261267M"],
+   size=17, color=WHITE, align=PP_ALIGN.RIGHT, space_after=2)
+spaced(tb(s, CX + 0.3, 4.65, 4.0, 0.3, "GIẢNG VIÊN HƯỚNG DẪN", size=12, color=GOLD, bold=True), 100)
+tb(s, CX + 0.3, 4.98, 4.0, 0.8, ["TS. Trần Hoàng Hải", [("Hà Nội, 11/2026", {"italic": True, "color": GOLD})]],
+   size=17, color=WHITE, space_after=2)
+notes(s, "Chào thầy và các bạn. Chúng em là Nguyễn Đức Huy và Vũ Quang Huy, dưới sự hướng dẫn của thầy Trần Hoàng Hải. Chúng em trình bày đề tài số 2: data plane lập trình được với eBPF/XDP. Em xây dựng một firewall XDP chống flood DDoS, có đếm gói và dashboard, rồi đo so sánh với iptables và nftables. Bài gồm bốn phần: bối cảnh và lý thuyết, thiết kế hệ thống, kết quả thực nghiệm, cuối cùng là demo, hạn chế và kết luận. Thời lượng khoảng 15 phút.")
 
 # ---------- 2. Vấn đề ----------
 s = new_slide("w"); i = nxt(); title(s, "Flood DDoS đánh vào số gói mỗi giây"); footer(s, i)
