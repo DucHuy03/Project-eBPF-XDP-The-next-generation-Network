@@ -396,9 +396,9 @@ result_slide("Đo 3 — XDP trên veth làm giảm throughput TCP", f"{RES}/legi
 s = new_slide("w"); i = nxt(); title(s, "Demo — khoảng 10 phút"); footer(s, i)
 steps = [("Traffic hợp lệ", "Topology; client tải web và ping server qua fw-node"),
          ("Flood", "Attacker 200 000 gói/s: CPU khoảng 85–100/800"),
-         ("Nạp XDP, chặn attacker", "Drop ≈ 200 000 gói/s, CPU giảm còn khoảng 35–50/800, web vẫn chạy, Grafana hiện drop_ip"),
+         ("Nạp XDP, chặn attacker", "Drop ≈ 200 000 gói/s, CPU giảm còn khoảng 30–50/800, web vẫn chạy, Grafana hiện drop_ip"),
          ("Đổi rule khi đang flood", "Thêm/xóa rule port: không gián đoạn"),
-         ("So sánh với iptables", "1 rule: CPU ngang XDP. 10 000 rule: iptables chỉ còn khoảng 10 000 gói/s, XDP giữ khoảng 200 000")]
+         ("So sánh với iptables", "1 rule: CPU ngang XDP. 10 000 rule: iptables chỉ còn 10–20 nghìn gói/s, XDP giữ khoảng 200 000")]
 for k, (h_, b) in enumerate(steps):
     y = 2.25 + k * 0.82
     oval = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(0.6), Inches(y + 0.08), Inches(0.55), Inches(0.55))
@@ -408,7 +408,7 @@ for k, (h_, b) in enumerate(steps):
     _runs(tf.paragraphs[0], str(k + 1), 18, WHITE, True, HEAD)
     tb(s, 1.4, y, 11.3, 0.72, [[(h_ + ": ", {"bold": True}), (b, {"color": SOFT})]], size=19, anchor=MSO_ANCHOR.MIDDLE)
 tb(s, 0.6, 6.45, 12.1, 0.4, [[("Video: ", {"bold": True, "color": RED}), ("[link video demo] · Kịch bản: docs/demo-script.md · Lệnh: lab/demo.sh", {})]], size=16, color=SOFT)
-notes(s, "Phần demo theo kịch bản trong docs/demo-script.md. Nếu trình bày trực tiếp, em chạy lần lượt: kiểm tra traffic hợp lệ, cho attacker flood và xem CPU tăng, nạp XDP và chặn attacker, xem số gói bị loại trên lệnh watch và trên Grafana trong khi client vẫn tải được trang web, thêm xóa rule khi đang flood, và cuối cùng so sánh với iptables: với một rule thì chi phí gần như ngang nhau, còn ở 10 nghìn rule iptables chỉ xử lý được khoảng 10 nghìn gói mỗi giây trong khi XDP vẫn giữ 200 nghìn. Con số 16 đến 19 nghìn trên slide kết quả là số gói tối đa khi flood không giới hạn tốc độ, còn trong demo flood được đặt ở 200 nghìn gói mỗi giây nên số đo thấp hơn và dao động. Nếu không đủ thời gian, em chiếu video demo.")
+notes(s, "Phần demo theo kịch bản trong docs/demo-script.md. Nếu trình bày trực tiếp, em chạy lần lượt: kiểm tra traffic hợp lệ, cho attacker flood và xem CPU tăng, nạp XDP và chặn attacker, xem số gói bị loại trên lệnh watch và trên Grafana trong khi client vẫn tải được trang web, thêm xóa rule khi đang flood, và cuối cùng so sánh với iptables: với một rule thì chi phí gần như ngang nhau, còn ở 10 nghìn rule iptables chỉ xử lý được khoảng 10 đến 20 nghìn gói mỗi giây trong khi XDP vẫn giữ 200 nghìn. Con số 16 đến 19 nghìn trên slide kết quả là số gói tối đa khi flood không giới hạn tốc độ, còn trong demo flood được đặt ở 200 nghìn gói mỗi giây nên số đo thấp hơn và dao động. Nếu không đủ thời gian, em chiếu video demo.")
 
 # ---------- 16. Tiêu chí ----------
 s = new_slide("w"); i = nxt(); title(s, "Kiểm thử và tiêu chí thành công"); footer(s, i)
