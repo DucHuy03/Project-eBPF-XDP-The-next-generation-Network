@@ -230,7 +230,38 @@ tb(s, 0.85, 5.25, 11.6, 0.95, [[("Câu hỏi của đề tài: ", {"bold": True,
    size=19, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
 notes(s, "Flood dạng volumetric gửi rất nhiều gói nhỏ, 64 byte. Nút cổ chai thường là CPU xử lý từng gói chứ không phải băng thông, vì mỗi gói tốn một lượng CPU gần như cố định. Firewall truyền thống trên Linux là netfilter, chạy khi gói đã có sk_buff. Thêm nữa, iptables duyệt rule tuần tự, chặn càng nhiều địa chỉ thì càng chậm. Câu hỏi của đề tài: lọc sớm hơn bằng XDP có rẻ hơn không, và nếu rẻ hơn thì vì sao.")
 
-# ---------- 3. Đường đi của gói ----------
+# ---------- 3. Điểm nghẽn và các hướng giải quyết ----------
+s = new_slide("w"); i = nxt(); title(s, "Gói bị bỏ vẫn phải trả đủ chi phí"); footer(s, i)
+bw, gap = 1.8, 0.26
+steps = ["NIC ghi gói vào RAM bằng DMA", "Ngắt → softirq, driver poll NAPI", "Cấp phát sk_buff",
+         "GRO, kiểm tra header IP", "PREROUTING raw → conntrack", "Định tuyến → FORWARD filter"]
+for k, t in enumerate(steps):
+    x = 0.6 + k * (bw + gap)
+    rect(s, x, 2.7, bw, 1.0, name=f"Bước {k + 1}")
+    tb(s, x + 0.08, 2.7, bw - 0.16, 1.0, t, size=14, color=INK, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, line=1.0)
+    if k:
+        tb(s, x - gap, 2.9, gap, 0.6, "›", size=24, color=RED, bold=True, align=PP_ALIGN.CENTER)
+# vị trí hook XDP: giữa bước 2 và 3
+xh = 0.6 + 2 * bw + 1.5 * gap
+rect(s, xh - 0.03, 2.5, 0.06, 1.35, fill=RED, line=None, radius=False, name="Hook XDP")
+tb(s, xh - 1.0, 2.18, 2.0, 0.3, "XDP chạy ở đây", size=13, color=RED, bold=True, align=PP_ALIGN.CENTER)
+# chi phí trả trước khi iptables raw ra quyết định: bước 1-5
+rect(s, 0.6, 3.9, 5 * bw + 4 * gap, 0.06, fill=SOFT, line=None, radius=False, name="Chi phí")
+tb(s, 0.6, 4.0, 12.1, 0.4, "Mọi gói flood đều đi qua các bước này trước khi iptables kịp ra quyết định DROP — chi phí gần như cố định cho mỗi gói.",
+   size=15, color=SOFT, italic=True)
+sw = 3.85
+for k, (t, b) in enumerate([
+    ("Sửa kernel, mô-đun", "Viết bộ lọc trong driver. Nhanh, nhưng một lỗi là treo cả máy; phải bảo trì theo từng phiên bản kernel."),
+    ("Kernel bypass (DPDK)", "User space chiếm card mạng, poll trên nhân CPU riêng. Nhanh nhất, nhưng mất ngăn xếp mạng của kernel.")]):
+    card(s, 0.6 + k * (sw + 0.275), 4.55, sw, 2.25, t, b, size=15)
+x3 = 0.6 + 2 * (sw + 0.275)
+rect(s, x3, 4.55, sw, 2.25, fill=RED, line=None, name="XDP được chọn")
+tb(s, x3 + 0.22, 4.75, sw - 0.44, 0.45, "XDP + eBPF — đề tài chọn", size=19, color=GOLD, bold=True, font=HEAD)
+tb(s, x3 + 0.22, 5.3, sw - 0.44, 1.45, "Hook trong driver, trước sk_buff. Verifier bảo đảm an toàn, JIT cho tốc độ mã máy. Đổi được khi đang chạy; gói hợp lệ XDP_PASS về ngăn xếp bình thường.",
+   size=15, color=WHITE, line=1.15)
+notes(s, "Vì sao netfilter tốn kém khi bị flood? Card mạng ghi gói vào RAM bằng DMA rồi phát ngắt; kernel chuyển việc sang softirq, driver poll lấy gói theo lô, rồi cấp phát sk_buff, qua GRO và kiểm tra header IP, lúc đó mới tới bảng raw của iptables. Nếu rule đặt ở bảng filter thì gói còn qua conntrack và định tuyến. Mỗi gói flood, dù cuối cùng bị bỏ, vẫn trả đủ chi phí này, và chi phí đó gần như cố định cho mỗi gói. Có ba hướng giải quyết. Một là sửa kernel hoặc viết mô-đun kernel: nhanh nhưng lỗi là treo máy. Hai là kernel bypass như DPDK: nhanh nhất nhưng mất ngăn xếp mạng của kernel. Ba là XDP: gắn chương trình eBPF ngay trong driver, trước khi cấp phát sk_buff; verifier bảo đảm chương trình không làm hỏng kernel, JIT dịch sang mã máy. Đề tài chọn hướng thứ ba.")
+
+# ---------- 4. Đường đi của gói ----------
 s = new_slide("w"); i = nxt(); title(s, "Ba vị trí loại bỏ gói được so sánh"); footer(s, i)
 picture(s, f"{FIG}/f21_path.png", 0.6, 2.2, 12.1, 1.5, "Đường đi của gói trong kernel Linux và ba vị trí lọc")
 for k, (tg, b) in enumerate([
@@ -242,7 +273,7 @@ for k, (tg, b) in enumerate([
     tb(s, x + 0.22, 4.1, cw - 0.44, 0.4, tg, size=18, color=RED, bold=True, font=HEAD)
     tb(s, x + 0.22, 4.55, cw - 0.44, 1.0, b, size=16, color=SOFT, line=1.15)
 tb(s, 0.6, 5.95, 12.1, 0.5, "Nguyên lý: gói bị loại càng sớm thì càng ít công việc bị lãng phí cho nó.", size=18, color=INK, italic=True)
-notes(s, "Đây là đường đi của một gói trong kernel. Card mạng ghi gói vào ring buffer, driver lấy ra, rồi kernel cấp phát sk_buff, qua GRO, vào netfilter, định tuyến và chuyển tiếp. Em so sánh ba vị trí: một là hook XDP trong driver, trước sk_buff; hai là bảng raw của PREROUTING, trước conntrack; ba là bảng filter của FORWARD, sau định tuyến. Lý thuyết nói vị trí một rẻ nhất. Phần kết quả sẽ cho thấy điều này đúng tới đâu trên môi trường ảo.")
+notes(s, "Trên cùng đường đi đó, em so sánh ba vị trí loại bỏ gói: một là hook XDP trong driver, trước sk_buff; hai là bảng raw của PREROUTING, trước conntrack; ba là bảng filter của FORWARD, sau định tuyến. Lý thuyết nói vị trí một rẻ nhất. Phần kết quả sẽ cho thấy điều này đúng tới đâu trên môi trường ảo.")
 
 # ---------- 4. eBPF và XDP ----------
 s = new_slide("w"); i = nxt(); title(s, "eBPF và XDP"); footer(s, i)

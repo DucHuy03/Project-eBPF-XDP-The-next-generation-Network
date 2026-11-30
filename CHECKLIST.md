@@ -34,6 +34,7 @@
 - [ ] [👤] Chốt dàn ý báo cáo (xem cuối file)
 - [x] [🤖] Nháp chương 1: Giới thiệu, bối cảnh SDN/programmable data plane
 - [x] [🤖] Nháp chương 2: Kiến trúc eBPF (verifier, JIT, map, hook) và XDP (vị trí hook, các action)
+- [x] [🤖] Bổ sung lập luận điểm nghẽn của đường đi gói (DMA → softirq/NAPI → skb → netfilter) và 3 hướng giải quyết: báo cáo mục 2.1, slide 3 (30/11, theo ý sinh viên)
 
 ---
 
@@ -105,7 +106,7 @@
 - [x] [🤖] Nháp chương 5: Hạn chế + hướng phát triển
 - [x] [🤖] Nháp kết luận, tài liệu tham khảo
 - [x] [🤖] Slide trình bày 15 phút: 18 slide kèm ghi chú lời nói, https://claude.ai/artifact/Y18p8ho4YdBdsdbxKXpQQg (xuất PPTX/PDF: Share › Export)
-- [x] [🤖] Slide theo template BK70: `report/Slide_XDP_firewall_BK70.pptx` (19 slide, có ghi chú lời nói)
+- [x] [🤖] Slide theo template BK70: `report/Slide_XDP_firewall_BK70.pptx` (20 slide, có ghi chú lời nói)
 - [ ] [👤] Duyệt slide, điền tên/MSHV/GVHD, link video, thời gian demo (SC-009); tập nói 15 phút
 - [ ] [🤝] Tập thuyết trình + luyện trả lời câu hỏi phản biện (Claude đóng vai giảng viên hỏi)
 
