@@ -30,7 +30,7 @@
 ### Báo cáo (30/11: thầy cho phép AI soạn nháp, sinh viên chốt cuối)
 - [x] [🤖] Bản nháp báo cáo đầy đủ ch.1–6 + TLTK: `report/Bao_cao_XDP_firewall.docx` (21 trang kể cả bìa)
 - [ ] [👤] Đọc, sửa và chốt toàn bộ bản nháp; điền tên/MSHV/GVHD, link video
-- [ ] [👤] Chèn ảnh Grafana (Hình 3.3) và ảnh demo (Hình 4.4); điền SC-009 sau khi tập demo
+- [x] [👤] ~~Chèn ảnh Grafana và ảnh demo; điền SC-009~~ — bỏ theo quyết định của sinh viên (30/11): báo cáo chỉ giữ hình kết quả, demo xem qua video
 - [ ] [👤] Chốt dàn ý báo cáo (xem cuối file)
 - [x] [🤖] Nháp chương 1: Giới thiệu, bối cảnh SDN/programmable data plane
 - [x] [🤖] Nháp chương 2: Kiến trúc eBPF (verifier, JIT, map, hook) và XDP (vị trí hook, các action)
