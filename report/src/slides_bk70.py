@@ -233,6 +233,43 @@ tb(s, CX + 0.3, 4.98, 4.0, 0.8, ["TS. Trần Hoàng Hải", [("Hà Nội, 11/202
    size=17, color=WHITE, space_after=2)
 notes(s, "Chào thầy và các bạn. Chúng em là Nguyễn Đức Huy và Vũ Quang Huy, dưới sự hướng dẫn của thầy Trần Hoàng Hải. Chúng em trình bày đề tài số 2: data plane lập trình được với eBPF/XDP. Em xây dựng một firewall XDP chống flood DDoS, có đếm gói và dashboard, rồi đo so sánh với iptables và nftables. Bài gồm bốn phần: bối cảnh và lý thuyết, thiết kế hệ thống, kết quả thực nghiệm, cuối cùng là demo, hạn chế và kết luận. Thời lượng khoảng 15 phút.")
 
+# ---------- 2. Linux nhận một gói tin ----------
+s = new_slide("w"); i = nxt(); title(s, "Linux nhận một gói tin như thế nào?"); footer(s, i)
+iw, ig = 1.85, 0.2
+ix = lambda k: 0.6 + k * (iw + ig)
+# nhóm bước: phần cứng / driver / ngăn xếp mạng
+for (a, b, lbl) in [(0, 0, "Phần cứng"), (1, 3, "Driver (ngắt + softirq)"), (4, 5, "Ngăn xếp mạng của kernel")]:
+    x0, x1 = ix(a), ix(b) + iw
+    rect(s, x0, 2.48, x1 - x0, 0.04, fill=SOFT, line=None, radius=False, name="Nhóm " + lbl)
+    tb(s, x0, 2.15, x1 - x0, 0.3, lbl, size=13, color=SOFT, bold=True, align=PP_ALIGN.CENTER)
+intro_steps = [
+    ("NIC nhận frame", "Card mạng ghi gói vào ring buffer trong RAM bằng DMA — CPU chưa tốn gì."),
+    ("Ngắt (IRQ)", "Báo CPU có gói mới. Hàm ngắt chỉ lên lịch softirq NET_RX rồi thoát."),
+    ("NAPI poll", "Driver lấy gói khỏi ring theo lô; tải cao thì tắt ngắt, poll liên tục."),
+    ("Cấp phát sk_buff", "Tạo cấu trúc mô tả gói, hơn 200 byte siêu dữ liệu cho các tầng sau."),
+    ("GRO, IP, netfilter", "Kiểm tra header, iptables/nftables, conntrack, định tuyến."),
+    ("Đích", "Giao cho socket ứng dụng, hoặc chuyển tiếp ra interface khác (router)."),
+]
+for k, (t, b) in enumerate(intro_steps):
+    x = ix(k)
+    hot = (k == 4)  # bước có iptables
+    rect(s, x, 2.7, iw, 2.55, fill=CARD, line=(RED if hot else CARD_LINE), name=f"Bước {k + 1}")
+    oval = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x + 0.18), Inches(2.85), Inches(0.46), Inches(0.46))
+    oval.fill.solid(); oval.fill.fore_color.rgb = RED; oval.line.fill.background(); oval.shadow.inherit = False
+    oval.name = "Số bước"
+    tf = oval.text_frame; tf.margin_left = tf.margin_right = 0; tf.paragraphs[0].alignment = PP_ALIGN.CENTER
+    _runs(tf.paragraphs[0], str(k + 1), 15, WHITE, True, HEAD)
+    tb(s, x + 0.15, 3.38, iw - 0.3, 0.6, t, size=15, color=(RED if hot else INK), bold=True, font=HEAD, line=1.0)
+    tb(s, x + 0.15, 3.98, iw - 0.3, 1.2, b, size=13, color=SOFT, line=1.1)
+    if k:
+        tb(s, x - ig - 0.04, 3.7, ig + 0.08, 0.5, "›", size=22, color=RED, bold=True, align=PP_ALIGN.CENTER)
+tb(s, ix(4), 5.3, iw, 0.3, "iptables ở đây", size=13, color=RED, bold=True, align=PP_ALIGN.CENTER)
+rect(s, 0.6, 5.75, 12.1, 0.95, fill=RGBColor(0xC0, 0, 0), line=None, name="Câu hỏi dẫn")
+tb(s, 0.85, 5.8, 11.6, 0.85, [[("Mọi gói, kể cả gói rác, đi qua bước 1–4 rồi iptables mới được hỏi ý kiến. ", {}),
+    ("Nếu bị flood, có thể bỏ gói sớm hơn không?", {"bold": True, "color": GOLD})]],
+   size=18, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+notes(s, "[MỞ ĐẦU — khoảng 1,5 phút]\nTrước khi vào bài toán, em đi qua cách Linux nhận một gói tin, vì toàn bộ đề tài xoay quanh câu hỏi: nên bỏ gói rác ở bước nào trên con đường này.\n\n[BƯỚC 1 — NIC]\nKhi frame tới, card mạng tự ghi gói vào một vùng nhớ vòng, gọi là ring buffer, trong RAM bằng DMA. Bước này phần cứng làm, CPU chưa tốn gì.\n\n[BƯỚC 2 — NGẮT]\nCard mạng phát ngắt báo CPU có gói mới. Hàm xử lý ngắt làm rất ít: nó chỉ lên lịch một softirq tên là NET_RX rồi thoát, để không giữ CPU lâu trong ngữ cảnh ngắt.\n\n[BƯỚC 3 — NAPI POLL]\nTrong softirq, driver gọi hàm poll để lấy gói ra khỏi ring theo lô, mỗi lần tối đa 64 gói. Khi tải cao, kernel tắt ngắt và poll liên tục, nên không phải mỗi gói một lần ngắt. Đến đây, gói vẫn chỉ là một vùng byte thô trong bộ nhớ.\n\n[BƯỚC 4 — CẤP PHÁT SK_BUFF]\nKernel cấp phát cấu trúc sk_buff để mô tả gói — hơn 200 byte siêu dữ liệu mà mọi tầng phía sau dùng. Cấp phát, khởi tạo và sau này giải phóng sk_buff là một phần chi phí đáng kể cho mỗi gói.\n\n[BƯỚC 5 — NGĂN XẾP MẠNG]\nGói đi qua GRO, kiểm tra header IP, rồi tới netfilter — nơi iptables và nftables làm việc — conntrack và tra bảng định tuyến.\n\n[BƯỚC 6 — ĐÍCH]\nCuối cùng gói được giao cho socket của ứng dụng, hoặc với router như fw-node của em thì được chuyển tiếp ra interface khác.\n\n[CHUYỂN Ý]\nĐiểm cần nhớ: firewall truyền thống, iptables, nằm ở bước 5. Nghĩa là mọi gói, kể cả gói rác, đã đi qua bốn bước trước đó rồi mới bị hỏi có được qua hay không. Vậy nếu đang bị flood, có cách nào bỏ gói sớm hơn không? Đó là câu hỏi của các slide tiếp theo.")
+
 # ---------- 2. Vấn đề ----------
 s = new_slide("w"); i = nxt(); title(s, "Flood DDoS đánh vào số gói mỗi giây"); footer(s, i)
 cw = 3.85
@@ -245,7 +282,7 @@ rect(s, 0.6, 5.15, 12.1, 1.15, fill=RGBColor(0xC0, 0, 0), line=None, name="Câu 
 tb(s, 0.85, 5.25, 11.6, 0.95, [[("Câu hỏi của đề tài: ", {"bold": True, "color": GOLD}),
     ("đưa logic lọc xuống sớm hơn, ngay trong driver bằng eBPF/XDP, có thực sự rẻ hơn không — và rẻ hơn vì đâu?", {})]],
    size=19, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "Flood dạng volumetric gửi rất nhiều gói nhỏ, 64 byte. Nút cổ chai thường là CPU xử lý từng gói chứ không phải băng thông, vì mỗi gói tốn một lượng CPU gần như cố định. Firewall truyền thống trên Linux là netfilter, chạy khi gói đã có sk_buff. Thêm nữa, iptables duyệt rule tuần tự, chặn càng nhiều địa chỉ thì càng chậm. Câu hỏi của đề tài: lọc sớm hơn bằng XDP có rẻ hơn không, và nếu rẻ hơn thì vì sao.")
+notes(s, "Giờ xét chuyện gì xảy ra khi bị tấn công. Flood dạng volumetric gửi rất nhiều gói nhỏ, 64 byte. Nút cổ chai thường là CPU xử lý từng gói chứ không phải băng thông, vì mỗi gói tốn một lượng CPU gần như cố định. Firewall truyền thống trên Linux là netfilter, chạy khi gói đã có sk_buff. Thêm nữa, iptables duyệt rule tuần tự, chặn càng nhiều địa chỉ thì càng chậm. Câu hỏi của đề tài: lọc sớm hơn bằng XDP có rẻ hơn không, và nếu rẻ hơn thì vì sao.")
 
 # ---------- 3. Điểm nghẽn và các hướng giải quyết ----------
 s = new_slide("w"); i = nxt(); title(s, "Gói bị bỏ vẫn phải trả đủ chi phí"); footer(s, i)
@@ -261,7 +298,7 @@ for k, t in enumerate(steps):
 # vị trí hook XDP: giữa bước 2 và 3
 xh = 0.6 + 2 * bw + 1.5 * gap
 rect(s, xh - 0.03, 2.5, 0.06, 1.35, fill=RED, line=None, radius=False, name="Hook XDP")
-tb(s, xh - 1.0, 2.18, 2.0, 0.3, "XDP chạy ở đây", size=13, color=RED, bold=True, align=PP_ALIGN.CENTER)
+tb(s, xh - 1.0, 2.18, 2.0, 0.3, "XDP: ngay sau poll", size=13, color=RED, bold=True, align=PP_ALIGN.CENTER)
 # chi phí trả trước khi iptables raw ra quyết định: bước 1-5
 rect(s, 0.6, 3.9, 5 * bw + 4 * gap, 0.06, fill=SOFT, line=None, radius=False, name="Chi phí")
 tb(s, 0.6, 4.0, 12.1, 0.4, "Mọi gói flood đều đi qua các bước này trước khi iptables kịp ra quyết định DROP — chi phí gần như cố định cho mỗi gói.",
@@ -274,9 +311,9 @@ for k, (t, b) in enumerate([
 x3 = 0.6 + 2 * (sw + 0.275)
 rect(s, x3, 4.55, sw, 2.25, fill=RED, line=None, name="XDP được chọn")
 tb(s, x3 + 0.22, 4.75, sw - 0.44, 0.45, "XDP + eBPF — đề tài chọn", size=19, color=GOLD, bold=True, font=HEAD)
-tb(s, x3 + 0.22, 5.3, sw - 0.44, 1.45, "Hook trong driver, trước sk_buff. Verifier bảo đảm an toàn, JIT cho tốc độ mã máy. Đổi được khi đang chạy; gói hợp lệ XDP_PASS về ngăn xếp bình thường.",
-   size=15, color=WHITE, line=1.15)
-notes(s, "Vì sao netfilter tốn kém khi bị flood? Card mạng ghi gói vào RAM bằng DMA rồi phát ngắt; kernel chuyển việc sang softirq, driver poll lấy gói theo lô, rồi cấp phát sk_buff, qua GRO và kiểm tra header IP, lúc đó mới tới bảng raw của iptables. Nếu rule đặt ở bảng filter thì gói còn qua conntrack và định tuyến. Mỗi gói flood, dù cuối cùng bị bỏ, vẫn trả đủ chi phí này, và chi phí đó gần như cố định cho mỗi gói. Có ba hướng giải quyết. Một là sửa kernel hoặc viết mô-đun kernel: nhanh nhưng lỗi là treo máy. Hai là kernel bypass như DPDK: nhanh nhất nhưng mất ngăn xếp mạng của kernel. Ba là XDP: gắn chương trình eBPF ngay trong driver, trước khi cấp phát sk_buff; verifier bảo đảm chương trình không làm hỏng kernel, JIT dịch sang mã máy. Đề tài chọn hướng thứ ba.")
+tb(s, x3 + 0.22, 5.3, sw - 0.44, 1.45, "Hook trong driver, ngay sau poll, trước sk_buff. Verifier bảo đảm an toàn, JIT cho tốc độ mã máy. Đổi được khi đang chạy; gói hợp lệ XDP_PASS về ngăn xếp.",
+   size=14, color=WHITE, line=1.15)
+notes(s, "Vì sao netfilter tốn kém khi bị flood? Card mạng ghi gói vào RAM bằng DMA rồi phát ngắt; kernel chuyển việc sang softirq, driver poll lấy gói theo lô, rồi cấp phát sk_buff, qua GRO và kiểm tra header IP, lúc đó mới tới bảng raw của iptables. Nếu rule đặt ở bảng filter thì gói còn qua conntrack và định tuyến. Mỗi gói flood, dù cuối cùng bị bỏ, vẫn trả đủ chi phí này, và chi phí đó gần như cố định cho mỗi gói. Có ba hướng giải quyết. Một là sửa kernel hoặc viết mô-đun kernel: nhanh nhưng lỗi là treo máy. Hai là kernel bypass như DPDK: nhanh nhất nhưng mất ngăn xếp mạng của kernel. Ba là XDP: gắn chương trình eBPF ngay trong driver, đặt ngay sau bước poll — lúc driver vừa lấy gói khỏi ring buffer — và trước khi cấp phát sk_buff. Gói rác bị bỏ tại đây thì không tốn chi phí sk_buff, GRO, netfilter hay định tuyến; verifier bảo đảm chương trình không làm hỏng kernel, JIT dịch sang mã máy. Đề tài chọn hướng thứ ba.")
 
 # ---------- 4. Đường đi của gói ----------
 s = new_slide("w"); i = nxt(); title(s, "Ba vị trí loại bỏ gói được so sánh"); footer(s, i)
