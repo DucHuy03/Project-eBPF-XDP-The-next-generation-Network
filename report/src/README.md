@@ -11,3 +11,10 @@ docker run --rm -v "$PWD/report/src/fig":/f -w /f <image có graphviz> sh -c 'fo
 docker run --rm -v "$PWD":/repo -w /repo/report/src node:20-bookworm-slim \
   sh -c 'npm i --no-save docx@9.5.1 >/dev/null && node report.js /repo /repo/report/src/fig /repo/report/Bao_cao_XDP_firewall.docx'
 ```
+
+## Slide thuyết trình (template BK70)
+
+`slides_bk70.py` dựng `../Slide_XDP_firewall_BK70.pptx` từ template BK70 (`BK70 - Slide trình chiếu Sự kiện.pptx`,
+không đưa vào repo): nền đỏ/vàng giữ nguyên của template, nền trắng cho slide nội dung được làm mờ họa tiết phía dưới.
+Font: Linh AvantGarde (tiêu đề), Lato (nội dung). Chạy trong container có python-pptx, mount repo tại `/repo`:
+`python3 slides_bk70.py template.pptx out.pptx`.
